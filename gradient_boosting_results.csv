@@ -1,0 +1,2 @@
+model,training_accuracy,test_accuracy,roc_auc
+Gradient Boosting,0.9541627689429373,0.9402985074626866,0.9627061051693404

@@ -1,621 +1,155 @@
-# Part 3 - Advanced Machine Learning Models, Ensemble Methods and Model Pipeline
+# Part 3: Advanced Machine Learning Models
 
-**Project:** Insurance Charges Prediction
+## Project Overview
 
-**Part:** 3 – Advanced Modeling, Ensemble Learning, Hyperparameter Tuning and Model Pipeline
+This is Part 3 of my medical insurance capstone project. In this part, I used more classification models to predict whether insurance charges are above the median. I kept the code simple so that I can understand each model and compare the results properly.
 
----
+## Dataset
 
-# Project Overview
+The project uses `cleaned_data.csv` from Part 1 and Part 2. It contains medical insurance information such as age, sex, BMI, children, smoker status, region, and charges. There are 1,337 rows after the duplicate row was removed.
 
-This project is the third part of the Insurance Charges Prediction project.
-
-In Part 1, the dataset was cleaned and explored.
-
-In Part 2, regression and classification models were created using Linear Regression, Ridge Regression and Logistic Regression.
-
-In this part, advanced machine learning models are used to compare different algorithms and identify the best model for predicting insurance charges.
-
-The project also demonstrates ensemble learning, cross validation, hyperparameter tuning, feature importance analysis, learning curves and model serialization.
-
-The entire project is written using beginner-friendly Python code and follows a complete machine learning workflow.
-
----
-
-# Dataset
-
-The project uses the cleaned dataset generated in Part 1.
-
-File used:
-
-```
-cleaned_data.csv
-```
-
-The dataset contains information such as
-
-- Age
-- Sex
-- BMI
-- Children
-- Smoker
-- Region
-- Charges
-
-The dataset has already been cleaned and contains no missing values.
-
----
-
-# Project Objectives
-
-The objectives of this project are:
-
-- Build Decision Tree models
-- Compare constrained and unconstrained trees
-- Compare Gini and Entropy splitting methods
-- Train Random Forest model
-- Train Gradient Boosting model
-- Perform Feature Importance analysis
-- Perform Feature Ablation study
-- Compare models using Cross Validation
-- Perform Hyperparameter Tuning using GridSearchCV
-- Build a complete Scikit-Learn Pipeline
-- Generate Learning Curve
-- Save the best model
-- Reload the saved model
-- Compare all models and recommend the best one
-
----
-
-# Libraries Used
-
-The following Python libraries were used.
-
-- pandas
-- numpy
-- matplotlib
-- seaborn
-- scikit-learn
-- joblib
-
----
-
-# Folder Structure
-
-```
-part3/
-
-│
-├── cleaned_data.csv
-├── advanced_models.py
-├── part3.ipynb
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── best_model.pkl
-│
-├── outputs/
-│   ├── decision_tree_results.csv
-│   ├── random_forest_results.csv
-│   ├── gradient_boosting_results.csv
-│   ├── cross_validation_results.csv
-│   ├── feature_importance.csv
-│   ├── learning_curve_results.csv
-│   ├── grid_search_results.csv
-│   ├── summary_model_comparison.csv
-│   └── model_reload_validation.csv
-│
-└── plots/
-    ├── roc_curve.png
-    ├── feature_importance.png
-    └── learning_curve.png
-```
-
----
-
-# Data Preparation
-
-The cleaned dataset is loaded using Pandas.
-
-The target variable for classification is created as
+The regression target from the earlier part is `charges`. For this Part 3 classification work, I used:
 
 ```python
 y_clf = (charges > charges.median()).astype(int)
 ```
 
-If the insurance charge is greater than the median value, the class becomes 1.
+Here, 1 means charges are above the median and 0 means charges are at or below the median. I used the same preprocessing as Part 2: one-hot encoding for `sex`, `smoker`, and `region`; an 80/20 train-test split; `random_state=42`; and scaling fitted only on training data. This avoids data leakage.
 
-Otherwise it becomes 0.
+## Project Files
 
-Categorical variables are converted using One Hot Encoding.
-
-The dataset is divided into training data and testing data.
-
-The training data is used to train the models.
-
-The testing data is used only for evaluation.
-
----
-
-# Feature Scaling
-
-StandardScaler is used for scaling.
-
-The scaler is fitted only on the training data.
-
-After fitting, the same scaler is used to transform the testing data.
-
-This prevents Data Leakage.
-
-If scaling is done before splitting the dataset, information from the testing data may leak into the training process, which can give unrealistic performance.
-
----
-
-# Decision Tree (Default)
-
-The first model is a default Decision Tree.
-
-No restrictions are applied.
-
-Parameters:
-
-- max_depth = None
-- criterion = Gini
-
-Training Accuracy
-
-The training accuracy is reported after fitting the model.
-
-Testing Accuracy
-
-The testing accuracy is also reported.
-
-### Overfitting
-
-The default Decision Tree usually gives very high training accuracy.
-
-However, the testing accuracy is lower.
-
-This indicates overfitting.
-
-Decision Trees are called high variance models because they try to perfectly fit the training data.
-
-Each split is chosen greedily.
-
-Once a split is made, it is not reconsidered later.
-
----
-
-# Controlled Decision Tree
-
-A second Decision Tree is trained with
-
-- max_depth = 5
-- min_samples_split = 20
-
-This reduces overfitting.
-
-### max_depth
-
-The maximum depth controls how deep the tree can grow.
-
-A smaller depth reduces variance but may increase bias.
-
-### min_samples_split
-
-This parameter prevents splitting nodes that contain very few samples.
-
-It reduces unnecessary splits caused by noise.
-
-The controlled tree usually has a smaller difference between training and testing accuracy.
-
----
-
-# Gini vs Entropy
-
-Two Decision Tree models are compared.
-
-Model 1
-
-```
-criterion = "gini"
+```text
+part3/
+|-- cleaned_data.csv
+|-- advanced_models.py
+|-- part3.ipynb
+|-- README.md
+|-- requirements.txt
+|-- .gitignore
+|-- best_model.pkl
+|-- plots/
+|   |-- roc_curve.png
+|   |-- feature_importance.png
+|   `-- learning_curve.png
+`-- outputs/
+    |-- decision_tree_results.csv
+    |-- random_forest_results.csv
+    |-- gradient_boosting_results.csv
+    |-- cross_validation_results.csv
+    |-- grid_search_results.csv
+    |-- learning_curve_results.csv
+    `-- feature_importance.csv
 ```
 
-Model 2
+## How to Run
 
-```
-criterion = "entropy"
-```
+Install the required libraries:
 
-## Gini Formula
-
-```
-Gini = 1 − Σ(pi²)
+```bash
+python -m pip install -r requirements.txt
 ```
 
-## Entropy Formula
+Then run:
 
-```
-Entropy = − Σ(pi log₂(pi))
-```
-
-If Gini equals zero,
-
-all samples inside that node belong to the same class.
-
-This means the node is completely pure.
-
----
-
-# Random Forest
-
-Random Forest is an ensemble learning algorithm.
-
-Instead of building only one tree,
-
-it builds many Decision Trees.
-
-The final prediction is obtained by majority voting.
-
-Model Parameters
-
-- n_estimators = 100
-- max_depth = 10
-- random_state = 42
-
-The following metrics are reported.
-
-- Training Accuracy
-- Testing Accuracy
-- ROC-AUC Score
-
----
-
-# Bagging
-
-Random Forest uses Bagging.
-
-Bagging means Bootstrap Aggregating.
-
-Each tree receives a random sample of the training dataset.
-
-Sampling is done with replacement.
-
-Some rows may appear multiple times.
-
-Some rows may not appear.
-
-At every split,
-
-Random Forest also chooses only a random subset of features.
-
-This reduces correlation between trees.
-
-Finally,
-
-all tree predictions are averaged.
-
-This reduces variance and improves generalization.
-
----
-
-# Feature Importance
-
-Random Forest calculates Feature Importance.
-
-Feature importance measures how useful each feature is while making decisions.
-
-The importance is calculated using the average reduction in Gini impurity over all trees.
-
-The top five important features are displayed.
-
-Feature importance is different from Linear Regression coefficients.
-
-Regression coefficients show the direction and size of change.
-
-Feature importance only measures how useful the feature is.
-
----
-
-# Feature Ablation Study
-
-The five least important features are identified.
-
-A second Random Forest model is trained after removing those features.
-
-Two ROC-AUC scores are compared.
-
-- Full Model
-- Reduced Model
-
-If the reduced model gives similar performance,
-
-those removed features contribute very little.
-
-A simpler model is easier to deploy,
-
-requires less maintenance,
-
-and may perform almost the same.
-
----
-
-# Gradient Boosting
-
-Gradient Boosting is another ensemble learning method.
-
-Instead of building trees independently,
-
-each new tree tries to correct the errors made by previous trees.
-
-Parameters
-
-- n_estimators = 100
-- learning_rate = 0.1
-- max_depth = 3
-- random_state = 42
-
-The following metrics are reported.
-
-- Training Accuracy
-- Testing Accuracy
-- ROC-AUC
-
----
-
-# Cross Validation
-
-Five Fold Stratified Cross Validation is performed.
-
-```
-StratifiedKFold
-
-n_splits = 5
-
-shuffle = True
-
-random_state = 42
-```
-
-The following models are compared.
-
-- Logistic Regression
-- Controlled Decision Tree
-- Random Forest
-- Gradient Boosting
-
-Mean ROC-AUC
-
-Standard Deviation
-
-Both are reported.
-
-Cross Validation is more reliable than one train-test split because every sample gets a chance to appear in both training and testing sets.
-
----
-
-# Hyperparameter Tuning
-
-GridSearchCV is used.
-
-The following parameters are tested.
-
-- n_estimators
-
-50
-
-100
-
-200
-
-- max_depth
-
-5
-
-10
-
-None
-
-- min_samples_leaf
-
-1
-
-5
-
-The total number of combinations is
-
-```
-3 × 3 × 2 = 18
-```
-
-Five Fold Cross Validation is used.
-
-Therefore
-
-```
-18 × 5 = 90
-
-model fits
-```
-
-Grid Search checks every combination.
-
-Randomized Search checks only selected combinations.
-
-Grid Search is slower but more thorough.
-
----
-
-# Machine Learning Pipeline
-
-A complete Scikit-Learn Pipeline is used.
-
-Pipeline includes
-
-- SimpleImputer
-- StandardScaler
-- RandomForestClassifier
-
-Using a Pipeline makes preprocessing automatic and prevents mistakes.
-
----
-
-# Learning Curve
-
-The best pipeline is trained using
-
-- 20%
-- 40%
-- 60%
-- 80%
-- 100%
-
-of the training dataset.
-
-Training ROC-AUC
-
-Testing ROC-AUC
-
-are reported.
-
-Usually,
-
-training performance decreases slightly,
-
-while testing performance improves as more data becomes available.
-
-If testing performance still increases,
-
-more data may improve the model.
-
-If it stops increasing,
-
-the model has reached its capacity.
-
----
-
-# Model Serialization
-
-The best trained pipeline is saved as
-
-```
-best_model.pkl
-```
-
-The saved model is loaded again using
-
-```python
-joblib.load()
-```
-
-Predictions are made on two manually created examples.
-
-This confirms that the saved model works correctly.
-
----
-
-# Output Files
-
-The project automatically generates
-
-- decision_tree_results.csv
-- random_forest_results.csv
-- gradient_boosting_results.csv
-- cross_validation_results.csv
-- feature_importance.csv
-- learning_curve_results.csv
-- grid_search_results.csv
-- summary_model_comparison.csv
-- model_reload_validation.csv
-
----
-
-# Generated Plots
-
-The following plots are generated.
-
-- ROC Curve
-- Feature Importance
-- Learning Curve
-
-All plots are saved inside the **plots** folder.
-
----
-
-# Model Comparison
-
-The README includes a comparison table showing
-
-- Test ROC-AUC
-- Five Fold Mean ROC-AUC
-- Five Fold Standard Deviation
-
-for
-
-- Logistic Regression
-- Decision Tree
-- Random Forest
-- Gradient Boosting
-
-The model with the highest ROC-AUC is recommended for deployment.
-
----
-
-# Conclusion
-
-In this project, several advanced machine learning models were trained and compared.
-
-Decision Trees showed signs of overfitting.
-
-Random Forest reduced overfitting by combining many trees.
-
-Gradient Boosting also performed well by correcting previous errors.
-
-Cross Validation provided a more reliable estimate of model performance.
-
-GridSearchCV helped identify the best model parameters.
-
-The best model was saved using Joblib and successfully reloaded.
-
-Overall, Random Forest with tuned parameters gave the best balance between accuracy, robustness and generalization.
-
----
-
-# Future Improvements
-
-The project can be improved by
-
-- Trying XGBoost
-- Trying LightGBM
-- Trying CatBoost
-- Using larger datasets
-- Performing feature engineering
-- Using RandomizedSearchCV
-- Deploying the model using Flask or FastAPI
-- Creating a web application for prediction
-
----
-
-# How to Run
-
-Install the required libraries.
-
-```
-pip install -r requirements.txt
-```
-
-Run the Python script.
-
-```
+```bash
 python advanced_models.py
 ```
 
-Or open the notebook.
+Or open `part3.ipynb` in JupyterLab and run all cells.
 
+## Decision Tree
+
+First, I trained a Decision Tree with its default settings. The training and test accuracy are saved in `outputs/decision_tree_results.csv`. A default tree can become very deep and remember the training data too closely. This is called overfitting. It normally shows as very high training accuracy but lower test accuracy.
+
+## Controlled Tree
+
+I trained another tree with `max_depth=5` and `min_samples_split=20`. `max_depth` limits how many levels the tree can grow. `min_samples_split` means a node needs at least 20 samples before splitting. These settings make the tree simpler and can reduce overfitting. The comparison with the default tree is in `outputs/decision_tree_results.csv`.
+
+## Gini vs Entropy
+
+I trained Decision Trees using both `criterion="gini"` and `criterion="entropy"`. Their test accuracy is in `outputs/decision_tree_results.csv`.
+
+Gini impurity is:
+
+```text
+Gini = 1 - sum(p_i^2)
 ```
-part3.ipynb
+
+Entropy is:
+
+```text
+Entropy = -sum(p_i * log2(p_i))
 ```
 
-Run all cells from top to bottom.
+When Gini is 0, all samples in that node are from one class. This means the node is completely pure.
 
-The project will automatically generate all CSV files, plots and the saved model.
+## Random Forest
+
+The Random Forest uses `n_estimators=100`, `max_depth=10`, and `random_state=42`. Its training accuracy, test accuracy, and ROC AUC are saved in `outputs/random_forest_results.csv`.
+
+## Feature Importance
+
+The Random Forest gives an importance score for every feature. The full table is saved in `outputs/feature_importance.csv`, and the top five features are shown in `plots/feature_importance.png`. Higher importance means that feature helped the forest more while making splits.
+
+## Bagging
+
+Random Forest uses bagging. It trains many decision trees on different random samples of the training data and combines their answers. This usually makes predictions more stable than one decision tree.
+
+Bootstrap sampling means each tree is trained on a sample made by randomly choosing training rows with replacement. A row can be chosen more than once, while some rows may not be chosen for that tree. Random feature selection means each split checks only a random subset of features. This helps make the trees different from each other.
+
+## Feature Ablation
+
+For feature ablation, I removed the five lowest important features and trained another Random Forest. The full and reduced ROC AUC values are in `outputs/random_forest_results.csv`. In production, removing low-value features can make data collection and prediction simpler. However, a small drop in AUC may not be acceptable if the model needs the best possible accuracy.
+
+## Gradient Boosting
+
+I trained `GradientBoostingClassifier` with `n_estimators=100`, `learning_rate=0.1`, `max_depth=3`, and `random_state=42`. Its training accuracy, test accuracy, and ROC AUC are saved in `outputs/gradient_boosting_results.csv`. The Random Forest and Gradient Boosting ROC curves are in `plots/roc_curve.png`.
+
+## Cross Validation
+
+I used `StratifiedKFold` with 5 folds, shuffle enabled, and `random_state=42`. Logistic Regression, Controlled Decision Tree, Random Forest, and Gradient Boosting were compared using ROC AUC. The average score and standard deviation are saved in `outputs/cross_validation_results.csv`. Stratified folds keep the class balance similar in every fold.
+
+## GridSearchCV
+
+I used `GridSearchCV` with a Random Forest pipeline. The grid has 3 choices for `n_estimators`, 3 choices for `max_depth`, and 2 choices for `min_samples_leaf`. This gives `3 x 3 x 2 = 18` parameter combinations. The best parameters and all tested scores are saved in `outputs/grid_search_results.csv`.
+
+GridSearch tries every combination in the grid. RandomizedSearch tries only a selected number of random combinations, so it can be faster for a very large grid.
+
+## Pipeline
+
+The final pipeline contains `SimpleImputer`, `StandardScaler`, and `RandomForestClassifier`. A pipeline keeps preprocessing and the model together. This is useful because the same steps are used during training and prediction.
+
+## Learning Curve
+
+The learning curve uses 20%, 40%, 60%, 80%, and 100% of the training data. It reports mean training AUC and test AUC in `outputs/learning_curve_results.csv`. The chart is saved in `plots/learning_curve.png`. If the test score improves with more data, collecting more data may help the model.
+
+## Model Serialization
+
+The best GridSearch pipeline is saved using:
+
+```python
+joblib.dump(best_pipeline, "best_model.pkl")
+```
+
+The script loads `best_model.pkl` again and predicts two test rows to check that the saved model works.
+
+## Final Model Comparison
+
+Use the generated output files to fill in and compare the final scores after running the script.
+
+| Model | Test AUC | 5-fold Mean AUC | 5-fold Std AUC |
+| --- | --- | --- | --- |
+| Logistic Regression | `outputs/cross_validation_results.csv` | `outputs/cross_validation_results.csv` | `outputs/cross_validation_results.csv` |
+| Controlled Decision Tree | `outputs/decision_tree_results.csv` | `outputs/cross_validation_results.csv` | `outputs/cross_validation_results.csv` |
+| Random Forest | `outputs/random_forest_results.csv` | `outputs/cross_validation_results.csv` | `outputs/cross_validation_results.csv` |
+| Gradient Boosting | `outputs/gradient_boosting_results.csv` | `outputs/cross_validation_results.csv` | `outputs/cross_validation_results.csv` |
+
+ROC AUC is useful here because it measures how well the model separates both classes across many thresholds.
+
+## Recommendation
+
+I would choose the GridSearch Random Forest pipeline as the final saved model because it checks several Random Forest settings and keeps preprocessing with the model. The final choice should be confirmed by comparing its score with the Gradient Boosting score in the saved result files.
+
+## Future Improvements
+
+In the future, I would try more parameter values, use more data, test feature interactions such as BMI and smoker status, and compare models with a separate validation set. I would also check whether the model performs equally well for different groups of people.
